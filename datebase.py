@@ -42,3 +42,10 @@ async def get_users_by_mode(needed_mode: str):
         async with db.execute(query, (needed_mode,)) as cursor:
             rows = await cursor.fetchall()
             return [row[0] for row in rows]
+
+async def get_users_mode(chat_id: int):
+    """Возвращает текущий режим пользователя"""
+    async with aiosqlite.connect(DB_PATH) as db:
+        async with db.execute('SELECT mode FROM users WHERE chat_id = ?', (chat_id,)) as cursor:
+            row = await cursor.fetchone()
+            return row[0] if row else 'kamchatka' # По умолчанию Камчатка

@@ -48,14 +48,14 @@ def format_quake_message(q):
 
 async def get_quakes_report(days: float, user_id: int):
     """Генерирует отчет, учитывая настройки конкретного юзера"""
-    from datebase import get_users_by_mode  # Импорт внутри, чтобы избежать циклической ошибки
+    from datebase import get_users_mode  # Импорт внутри, чтобы избежать циклической ошибки
 
     quakes = await fetch_quakes(days)
     if not quakes:
         return "За этот период сейсмическая активность не зафиксирована. 🌊"
 
     # Узнаем, что хочет видеть этот юзер ('kamchatka', 'world' или 'all')
-    user_mode = await get_users_by_mode(user_id)
+    user_mode = await get_users_mode(user_id)
 
     k_list, w_list = [], []
     for q in quakes:
