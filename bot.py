@@ -6,7 +6,6 @@ from datebase import init_db
 from handlers import register_handlers
 from monitor import check_updates_loop  # Вынесем логику опроса API сюда
 
-
 async def main():
     # 1. Инициализация логов (уровень INFO, чтобы не спамить в консоль)
     logging.basicConfig(level=logging.INFO)

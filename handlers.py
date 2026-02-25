@@ -56,3 +56,28 @@ async def handle_manual_report(message: types.Message):
 # Функция для регистрации роутера в bot.py
 def register_handlers(dp):
     dp.include_router(router)
+
+
+from keyboards import get_days_inline_kb
+
+
+# 1. Юзер нажал "Выбрать период" в обычном меню
+@router.message(F.text == "📅 Выбрать период")
+async def show_days_choice(message: types.Message):
+    await message.answer("За сколько дней показать отчет?", reply_markup=get_days_inline_kb())
+
+
+# 2. Ловим нажатие цифры (Callback)
+@router.callback_query(F.data.startswith("days_"))
+async def process_days_choice(callback: types.CallbackQuery):
+    # Вытаскиваем число из callback_data (например, из "days_3" берем 3)
+    days = int(callback.data.split("_")[1])
+
+    # Уведомляем телеграм, что кнопка нажата (чтобы она не "тикала")
+    await callback.answer(f"Загружаю данные за {days} дн.")
+
+    # Редактируем сообщение, вызывая наш отчет
+    report_text = await get_quakes_report(days=float(days), user_id=callback.from_user.id)
+
+    # ВАЖНО: редактируем текст сообщения, в котором были кнопки
+    await callback.message.edit_text(report_text, parse_mode="Markdown", disable_web_page_preview=True)
